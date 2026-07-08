@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GestPie — Suivi des bénéficiaires du PSIEJ-CI</title>
+  <meta name="description" content="Pilotage du parcours Sélection · Capacitation · Incubation · Accélération — Pôle d'Innovation Entrepreneuriale">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/app.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='10.6' height='32' fill='%23F77F00'/%3E%3Crect x='10.6' width='10.6' height='32' fill='%23fff'/%3E%3Crect x='21.2' width='10.8' height='32' fill='%23009E60'/%3E%3C/svg%3E">
+</head>
+<body>
+
+  <!-- ============================ Connexion ============================ -->
+  <div class="login-screen" id="ecran-login">
+    <div class="login-card">
+      <div class="rail"></div>
+      <div class="login-logo">Gest<em>Pie</em></div>
+      <p class="login-sub">Suivi des bénéficiaires du PSIEJ-CI<br>Sélection · Capacitation · Incubation · Accélération</p>
+      <form id="form-login" novalidate>
+        <div class="champ">
+          <label for="login-email">Adresse email</label>
+          <input type="email" id="login-email" autocomplete="username" required placeholder="vous@pie.ci">
+        </div>
+        <div class="champ">
+          <label for="login-mdp">Mot de passe</label>
+          <input type="password" id="login-mdp" autocomplete="current-password" required placeholder="••••••••">
+        </div>
+        <button type="submit" class="btn btn-primaire" style="width:100%;justify-content:center;margin-top:6px">Se connecter</button>
+        <p id="login-erreur" style="color:var(--rouge);font-size:13px;margin-top:12px;display:none"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================== Application ============================ -->
+  <div class="shell" id="shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="rail"></div>
+      <div class="brand">Gest<em>Pie</em><small>Pôle d'Innovation Entrepreneuriale</small></div>
+      <nav class="nav" id="nav">
+        <div class="nav-groupe">Pilotage</div>
+        <a href="#/dashboard" data-vue="dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+          Tableau de bord</a>
+        <a href="#/rapports" data-vue="rapports">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15l2 2 4-5"/></svg>
+          Rapports & exports</a>
+        <div class="nav-groupe">Parcours</div>
+        <a href="#/selection" data-vue="selection">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8l2 2-4 4"/></svg>
+          1 · Sélection</a>
+        <a href="#/capacitation" data-vue="capacitation">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/></svg>
+          2 · Capacitation</a>
+        <a href="#/incubation" data-vue="incubation">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          3 · Incubation (GIE)</a>
+        <a href="#/acceleration" data-vue="acceleration">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>
+          4 · Accélération</a>
+        <div class="nav-groupe">Outils</div>
+        <a href="#/recherche" data-vue="recherche">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          Recherche</a>
+        <a href="#/journal" data-vue="journal" data-roles="admin,gestionnaire">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          Journal des actions</a>
+        <a href="#/utilisateurs" data-vue="utilisateurs" data-roles="admin">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 11h-6"/><path d="M19 8v6"/></svg>
+          Utilisateurs</a>
+        <a href="#/parametres" data-vue="parametres" data-roles="admin,gestionnaire">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          Paramètres</a>
+      </nav>
+      <div class="sidebar-pied">
+        <div class="profil">
+          <div class="avatar" id="profil-avatar">·</div>
+          <div style="min-width:0">
+            <div class="profil-nom" id="profil-nom"></div>
+            <div class="profil-role" id="profil-role"></div>
+          </div>
+          <button class="btn btn-neutre btn-mini" style="margin-left:auto" id="btn-deconnexion" title="Se déconnecter">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="contenu">
+      <div class="topbar">
+        <button class="burger" id="burger" aria-label="Ouvrir le menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        </button>
+        <div class="titre-page" id="titre-page"><h1></h1><p></p></div>
+        <div class="topbar-actions" id="topbar-actions"></div>
+      </div>
+      <div id="vue"></div>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script src="/js/ui.js"></script>
+  <script src="/js/fiches.js"></script>
+  <script src="/js/views/dashboard.js"></script>
+  <script src="/js/views/phases.js"></script>
+  <script src="/js/views/outils.js"></script>
+  <script src="/js/views/admin.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
