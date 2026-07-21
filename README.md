@@ -30,7 +30,7 @@ Elle couvre les quatre phases du parcours et en assure la traçabilité complèt
 
 ```sql
 CREATE DATABASE gestpie CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-CREATE USER 'gestpie'@'localhost' IDENTIFIED BY 'gestpie2026';
+CREATE USER 'gestpie'@'localhost' IDENTIFIED BY 'mop';
 GRANT ALL PRIVILEGES ON gestpie.* TO 'gestpie'@'localhost';
 FLUSH PRIVILEGES;
 ```
