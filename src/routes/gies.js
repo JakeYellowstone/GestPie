@@ -1,10 +1,12 @@
 /** GIE — phases Incubation & Accélération : constitution, membres, certification, financement. */
 const router = require('express').Router();
 const pool = require('../config/db');
-const { canWrite } = require('../middleware/auth');
+const { permission } = require('../middleware/auth');
 const {
   STATUTS_GIE, TRANSITIONS_GIE, journaliser, tracerStatut, periode,
 } = require('../utils/helpers');
+
+const canWrite = permission('gies_ecriture');
 
 const BANQUES = ['coris', 'afg'];
 const ANADER = ['non_concerne', 'en_attente', 'en_formation', 'forme'];

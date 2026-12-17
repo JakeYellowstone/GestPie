@@ -41,7 +41,7 @@ async function main() {
 
   console.log('→ Purge des données existantes…');
   await conn.query('SET FOREIGN_KEY_CHECKS = 0');
-  for (const t of ['journal_actions', 'historique_statuts', 'jeunes', 'gies', 'users']) {
+  for (const t of ['journal_actions', 'historique_statuts', 'jeunes', 'gies', 'user_permissions', 'users']) {
     await conn.query(`TRUNCATE TABLE ${t}`);
   }
   await conn.query('SET FOREIGN_KEY_CHECKS = 1');

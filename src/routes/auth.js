@@ -3,7 +3,7 @@ const router = require('express').Router();
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const pool = require('../config/db');
-const { authRequired } = require('../middleware/auth');
+const { authRequired, chargerUtilisateur } = require('../middleware/auth');
 const { journaliser } = require('../utils/helpers');
 
 // Anti force-brute simple : 10 tentatives / 15 min par IP.
@@ -35,7 +35,7 @@ router.post('/login', throttle, async (req, res, next) => {
       { expiresIn: process.env.JWT_EXPIRES || '8h' }
     );
     await journaliser(user.id, 'CONNEXION', 'user', user.id, `Connexion de ${user.email}`);
-    res.json({ token, user: { id: user.id, nom: user.nom_complet, email: user.email, role: user.role } });
+    res.json({ token, user: await chargerUtilisateur(user.id) });
   } catch (e) { next(e); }
 });
 

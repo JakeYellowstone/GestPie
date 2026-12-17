@@ -2,22 +2,31 @@
 'use strict';
 
 const ROUTES = {
-  dashboard:    { titre: 'Tableau de bord', sous: 'Vue d\'ensemble du parcours et de l\'objectif annuel', rendu: () => vueDashboard() },
-  selection:    { titre: 'Phase 1 — Sélection', sous: 'Candidatures, entretiens et décisions du comité de sélection', rendu: () => vueSelection() },
-  capacitation: { titre: 'Phase 2 — Capacitation', sous: 'Formation sur 7 modules et test d\'évaluation des connaissances', rendu: () => vueCapacitation() },
-  incubation:   { titre: 'Phase 3 — Incubation', sous: 'Constitution des GIE, formations ANADER et comité de certification', rendu: () => vueIncubation() },
-  acceleration: { titre: 'Phase 4 — Accélération', sous: 'Comptes bancaires, formalisation et financement des GIE', rendu: () => vueAcceleration() },
-  recherche:    { titre: 'Recherche', sous: 'Retrouver un bénéficiaire ou un GIE par nom, secteur, localité ou statut', rendu: () => vueRecherche() },
-  rapports:     { titre: 'Rapports & exports', sous: 'Indicateurs, rapports PDF et Excel filtrables par période', rendu: () => vueRapports() },
-  journal:      { titre: 'Journal des actions', sous: 'Traçabilité complète des opérations effectuées dans l\'application', rendu: () => vueJournal(), roles: ['admin', 'gestionnaire'] },
-  utilisateurs: { titre: 'Utilisateurs', sous: 'Comptes et droits d\'accès de l\'équipe du PIE', rendu: () => vueUtilisateurs(), roles: ['admin'] },
-  parametres:   { titre: 'Paramètres', sous: 'Objectif annuel et réglages de pilotage', rendu: () => vueParametres(), roles: ['admin', 'gestionnaire'] },
+  dashboard:    { titre: 'Tableau de bord', sous: 'Vue d\'ensemble du parcours et de l\'objectif annuel', rendu: () => vueDashboard(), perm: 'tableau_bord' },
+  selection:    { titre: 'Phase 1 — Sélection', sous: 'Candidatures, entretiens et décisions du comité de sélection', rendu: () => vueSelection(), perm: 'jeunes_lecture' },
+  capacitation: { titre: 'Phase 2 — Capacitation', sous: 'Formation sur 7 modules et test d\'évaluation des connaissances', rendu: () => vueCapacitation(), perm: 'jeunes_lecture' },
+  incubation:   { titre: 'Phase 3 — Incubation', sous: 'Constitution des GIE, formations ANADER et comité de certification', rendu: () => vueIncubation(), perm: 'gies_lecture' },
+  acceleration: { titre: 'Phase 4 — Accélération', sous: 'Comptes bancaires, formalisation et financement des GIE', rendu: () => vueAcceleration(), perm: 'gies_lecture' },
+  recherche:    { titre: 'Recherche', sous: 'Retrouver un bénéficiaire ou un GIE par nom, secteur, localité ou statut', rendu: () => vueRecherche(), perm: 'recherche' },
+  rapports:     { titre: 'Rapports & exports', sous: 'Indicateurs, rapports PDF et Excel filtrables par période', rendu: () => vueRapports(), perm: 'rapports' },
+  journal:      { titre: 'Journal des actions', sous: 'Traçabilité complète des opérations effectuées dans l\'application', rendu: () => vueJournal(), perm: 'journal' },
+  utilisateurs: { titre: 'Utilisateurs', sous: 'Comptes et droits d\'accès de l\'équipe du PIE', rendu: () => vueUtilisateurs(), perm: 'utilisateurs' },
+  parametres:   { titre: 'Paramètres', sous: 'Objectif annuel et réglages de pilotage', rendu: () => vueParametres(), perm: 'parametres' },
 };
 
+/** Première page accessible à l'utilisateur (page d'accueil). */
+const pageAccueil = () => Object.keys(ROUTES).find((c) => peut(ROUTES[c].perm));
+
 async function naviguer() {
-  const cle = (location.hash || '#/dashboard').replace('#/', '').split('?')[0] || 'dashboard';
-  const route = ROUTES[cle] || ROUTES.dashboard;
-  if (route.roles && !route.roles.includes(API.user.role)) { location.hash = '#/dashboard'; return; }
+  const accueil = pageAccueil();
+  const vue = document.getElementById('vue');
+  if (!accueil) {
+    vue.innerHTML = '<div class="carte vide"><b>Aucune fonctionnalité attribuée</b>Contactez l\'administrateur pour obtenir des droits d\'accès.</div>';
+    return;
+  }
+  const cle = (location.hash || '').replace('#/', '').split('?')[0] || accueil;
+  const route = ROUTES[cle];
+  if (!route || !peut(route.perm)) { location.hash = '#/' + accueil; return; }
 
   document.querySelectorAll('.nav a').forEach((a) =>
     a.classList.toggle('actif', a.dataset.vue === cle));
@@ -27,7 +36,6 @@ async function naviguer() {
   document.getElementById('topbar-actions').innerHTML = '';
   document.getElementById('sidebar').classList.remove('ouverte');
 
-  const vue = document.getElementById('vue');
   vue.innerHTML = '<div class="chargeur"><i></i></div>';
   try {
     await route.rendu();
@@ -43,13 +51,22 @@ function demarrerShell() {
   // Profil
   const u = API.user;
   document.getElementById('profil-nom').textContent = u.nom;
-  document.getElementById('profil-role').textContent = u.role;
+  document.getElementById('profil-role').textContent = u.profil + (u.personnalise ? ' (droits ajustés)' : '');
   document.getElementById('profil-avatar').textContent =
     u.nom.split(' ').map((m) => m[0]).slice(0, 2).join('').toUpperCase();
 
-  // Navigation restreinte par rôle
-  document.querySelectorAll('.nav a[data-roles]').forEach((a) => {
-    if (!a.dataset.roles.split(',').includes(u.role)) a.style.display = 'none';
+  // Navigation restreinte aux fonctionnalités accordées (groupes vides masqués)
+  document.querySelectorAll('.nav a[data-perm]').forEach((a) => {
+    a.style.display = peut(a.dataset.perm) ? '' : 'none';
+  });
+  document.querySelectorAll('.nav .nav-groupe').forEach((g) => {
+    let el = g.nextElementSibling;
+    let visible = false;
+    while (el && !el.classList.contains('nav-groupe')) {
+      if (el.style.display !== 'none') visible = true;
+      el = el.nextElementSibling;
+    }
+    g.style.display = visible ? '' : 'none';
   });
 
   document.getElementById('btn-deconnexion').addEventListener('click', () => API.deconnecter());
@@ -84,7 +101,10 @@ document.getElementById('form-login').addEventListener('submit', async (e) => {
   }
 });
 
-/* Session existante ? */
+/* Session existante ? Les droits sont relus depuis le serveur (ils ont pu changer). */
 if (API.token && API.user) {
-  API.get('/auth/me').then(demarrerShell).catch(() => {});
+  API.get('/auth/me').then(({ user }) => {
+    API.connecter(API.token, user);
+    demarrerShell();
+  }).catch(() => {});
 }

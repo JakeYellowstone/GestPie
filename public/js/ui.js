@@ -44,8 +44,8 @@ const API = {
   },
 };
 
-const peutEcrire = () => ['admin', 'agent'].includes(API.user?.role);
-const peutGerer = () => ['admin', 'gestionnaire'].includes(API.user?.role);
+/** L'utilisateur connecté dispose-t-il de la fonctionnalité ? (contrôle réel côté serveur) */
+const peut = (code) => !!API.user?.permissions?.includes(code);
 
 /* --------------------------- Libellés de statut -------------------------- */
 const STATUTS = {

@@ -5,7 +5,8 @@
 require('dotenv').config();
 const path = require('path');
 const express = require('express');
-const { authRequired } = require('./middleware/auth');
+const { authRequired, permission } = require('./middleware/auth');
+const { migrer } = require('./config/migrations');
 
 const app = express();
 app.disable('x-powered-by');
@@ -24,11 +25,11 @@ app.use(express.static(path.join(__dirname, '..', 'public')));
 
 // API
 app.use('/api/auth', require('./routes/auth'));
-app.use('/api/users', authRequired, require('./routes/users'));
-app.use('/api/jeunes', authRequired, require('./routes/jeunes'));
-app.use('/api/gies', authRequired, require('./routes/gies'));
+app.use('/api/users', authRequired, permission('utilisateurs'), require('./routes/users'));
+app.use('/api/jeunes', authRequired, permission('jeunes_lecture'), require('./routes/jeunes'));
+app.use('/api/gies', authRequired, permission('gies_lecture'), require('./routes/gies'));
 app.use('/api/stats', authRequired, require('./routes/stats'));
-app.use('/api/rapports', authRequired, require('./routes/rapports'));
+app.use('/api/rapports', authRequired, permission('rapports'), require('./routes/rapports'));
 app.use('/api', authRequired, require('./routes/divers'));
 
 // 404 API
@@ -42,6 +43,6 @@ app.use((err, req, res, next) => {
 });
 
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
-  console.log(`✔ GestPie démarré : http://localhost:${PORT}`);
-});
+migrer()
+  .then(() => app.listen(PORT, () => console.log(`✔ GestPie démarré : http://localhost:${PORT}`)))
+  .catch((e) => { console.error('✖ Migration de la base impossible :', e.message); process.exit(1); });

@@ -7,6 +7,11 @@
 const router = require('express').Router();
 const pool = require('../config/db');
 const { periode, taux } = require('../utils/helpers');
+const { permission } = require('../middleware/auth');
+
+// Les statistiques de phase servent aux vues de phase et aux rapports.
+const statsJeunes = permission('jeunes_lecture', 'rapports');
+const statsGies = permission('gies_lecture', 'rapports');
 
 /** Nombre d'événements (passages à un statut) sur la période. */
 async function evenements(req, entite, statuts) {
@@ -32,7 +37,7 @@ async function effectifs(table) {
 // ------------------------------------------------------------------
 // Tableau de bord général (module 6.1)
 // ------------------------------------------------------------------
-router.get('/dashboard', async (req, res, next) => {
+router.get('/dashboard', permission('tableau_bord'), async (req, res, next) => {
   try {
     const [[paramRows]] = await Promise.all([
       pool.query("SELECT cle, valeur FROM parametres"),
@@ -113,7 +118,7 @@ router.get('/dashboard', async (req, res, next) => {
 // ------------------------------------------------------------------
 // Module Sélection (6.2) — candidatures, entretiens, résultats, taux
 // ------------------------------------------------------------------
-router.get('/selection', async (req, res, next) => {
+router.get('/selection', statsJeunes, async (req, res, next) => {
   try {
     const e = await evenements(req, 'jeune',
       ['inscrit', 'preselectionne', 'interviewe', 'admis', 'liste_attente', 'ajourne']);
@@ -138,7 +143,7 @@ router.get('/selection', async (req, res, next) => {
 // ------------------------------------------------------------------
 // Module Capacitation (6.3) + Test d'évaluation (6.4)
 // ------------------------------------------------------------------
-router.get('/capacitation', async (req, res, next) => {
+router.get('/capacitation', statsJeunes, async (req, res, next) => {
   try {
     const e = await evenements(req, 'jeune',
       ['en_formation', 'abandon_capacitation', 'test_reussi', 'test_echoue']);
@@ -161,7 +166,7 @@ router.get('/capacitation', async (req, res, next) => {
 // ------------------------------------------------------------------
 // Module Incubation (6.5) — GIE, ANADER, certification
 // ------------------------------------------------------------------
-router.get('/incubation', async (req, res, next) => {
+router.get('/incubation', statsGies, async (req, res, next) => {
   try {
     const e = await evenements(req, 'gie',
       ['en_incubation', 'devant_comite', 'certifie', 'non_certifie', 'abandon']);
@@ -202,7 +207,7 @@ router.get('/incubation', async (req, res, next) => {
 // ------------------------------------------------------------------
 // Module Accélération (6.6) — comptes, formalisation, financement
 // ------------------------------------------------------------------
-router.get('/acceleration', async (req, res, next) => {
+router.get('/acceleration', statsGies, async (req, res, next) => {
   try {
     const e = await evenements(req, 'gie',
       ['compte_ouvert', 'compte_debloque', 'formalise', 'fiche_recue', 'finance']);

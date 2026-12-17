@@ -21,6 +21,17 @@ CREATE TABLE IF NOT EXISTS users (
   updated_at    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
+-- Ajustements individuels des droits par rapport au profil (rôle).
+-- Droits effectifs = droits du profil + lignes accorde=1 − lignes accorde=0.
+-- Le catalogue des fonctionnalités est défini dans src/config/permissions.js.
+CREATE TABLE IF NOT EXISTS user_permissions (
+  user_id     INT UNSIGNED NOT NULL,
+  permission  VARCHAR(40) NOT NULL,
+  accorde     TINYINT(1) NOT NULL,   -- 1 = ajoutée au profil, 0 = retirée du profil
+  PRIMARY KEY (user_id, permission),
+  CONSTRAINT fk_perm_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
 -- ------------------------------------------------------------
 -- GIE — Groupements d'Intérêt Économique (phases 3 & 4)
 -- ------------------------------------------------------------

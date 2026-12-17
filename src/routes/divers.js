@@ -1,13 +1,13 @@
 /** Routes transversales : journal des actions, paramètres, recherche globale. */
 const router = require('express').Router();
 const pool = require('../config/db');
-const { canManage, roles } = require('../middleware/auth');
+const { permission } = require('../middleware/auth');
 const { periode, journaliser } = require('../utils/helpers');
 
 // ------------------------------------------------------------------
 // Journal des actions (traçabilité — module 6.9)
 // ------------------------------------------------------------------
-router.get('/journal', canManage, async (req, res, next) => {
+router.get('/journal', permission('journal'), async (req, res, next) => {
   try {
     const page = Math.max(1, Number(req.query.page) || 1);
     const limit = Math.min(100, Number(req.query.limit) || 30);
@@ -36,7 +36,7 @@ router.get('/parametres', async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-router.put('/parametres', roles('admin', 'gestionnaire'), async (req, res, next) => {
+router.put('/parametres', permission('parametres'), async (req, res, next) => {
   try {
     const autorises = ['objectif_annuel', 'annee_active'];
     const entries = Object.entries(req.body || {}).filter(([k]) => autorises.includes(k));
@@ -56,19 +56,22 @@ router.put('/parametres', roles('admin', 'gestionnaire'), async (req, res, next)
 // ------------------------------------------------------------------
 // Recherche globale multicritère (module 6.8) — jeunes + GIE en un appel
 // ------------------------------------------------------------------
-router.get('/recherche', async (req, res, next) => {
+router.get('/recherche', permission('recherche'), async (req, res, next) => {
   try {
     const q = (req.query.q || '').trim();
     if (q.length < 2) return res.json({ jeunes: [], gies: [] });
     const like = `%${q}%`;
-    const [jeunes] = await pool.query(
+    // Seules les entités que l'utilisateur peut consulter sont recherchées.
+    const voitJeunes = req.user.permissions.includes('jeunes_lecture');
+    const voitGies = req.user.permissions.includes('gies_lecture');
+    const [jeunes] = !voitJeunes ? [[]] : await pool.query(
       `SELECT j.id, j.code, j.nom, j.prenoms, j.sexe, j.telephone, j.commune, j.statut, g.nom AS gie_nom
        FROM jeunes j LEFT JOIN gies g ON g.id = j.gie_id
        WHERE j.nom LIKE ? OR j.prenoms LIKE ? OR j.code LIKE ? OR j.telephone LIKE ? OR j.commune LIKE ? OR g.nom LIKE ?
        ORDER BY j.nom LIMIT 25`,
       [like, like, like, like, like, like]
     );
-    const [gies] = await pool.query(
+    const [gies] = !voitGies ? [[]] : await pool.query(
       `SELECT g.id, g.code, g.nom, g.secteur, g.localite, g.statut,
               (SELECT COUNT(*) FROM jeunes j WHERE j.gie_id = g.id) nb_membres
        FROM gies g

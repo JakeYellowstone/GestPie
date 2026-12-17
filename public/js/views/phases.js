@@ -101,7 +101,7 @@ async function vueSelection() {
   const actions = document.getElementById('topbar-actions');
   const filtre = creerFiltrePeriode(() => chargerStats());
   actions.appendChild(filtre.el);
-  if (peutEcrire()) {
+  if (peut('jeunes_ecriture')) {
     const btn = Object.assign(document.createElement('button'), { className: 'btn btn-primaire', textContent: '+ Nouvelle candidature' });
     btn.addEventListener('click', () => formulaireCandidature(() => { chargerStats(); table.recharger(); }));
     actions.appendChild(btn);
@@ -278,7 +278,7 @@ async function vueIncubation() {
   detruireChartsPhase();
   const filtre = creerFiltrePeriode(() => chargerStats());
   actions.appendChild(filtre.el);
-  if (peutEcrire()) {
+  if (peut('gies_ecriture')) {
     const btn = Object.assign(document.createElement('button'), { className: 'btn btn-primaire', textContent: '+ Constituer un GIE' });
     btn.addEventListener('click', () => formulaireGie(() => { chargerStats(); table.recharger(); }));
     actions.appendChild(btn);

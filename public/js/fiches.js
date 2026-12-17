@@ -48,14 +48,16 @@ async function ouvrirFicheJeune(id, apres) {
         ${ligneInfo('Commune', esc(j.commune))}
         ${ligneInfo('Candidature', fmtDate(j.date_candidature))}
         ${j.score_test != null ? ligneInfo('Note au test', Number(j.score_test).toFixed(1) + ' / 100') : ''}
-        ${j.gie_id ? ligneInfo('GIE', `<a href="javascript:void(0)" data-gie="${j.gie_id}">${esc(j.gie_code)} — ${esc(j.gie_nom)}</a>`) : ''}
+        ${j.gie_id ? ligneInfo('GIE', peut('gies_lecture')
+          ? `<a href="javascript:void(0)" data-gie="${j.gie_id}">${esc(j.gie_code)} — ${esc(j.gie_nom)}</a>`
+          : `${esc(j.gie_code)} — ${esc(j.gie_nom)}`) : ''}
       </div>
       <div>
         <p style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--encre-3);margin-bottom:10px">Historique du parcours</p>
         ${chrono(j.historique)}
       </div>
     </div>
-    ${peutEcrire() && cibles.length ? `
+    ${peut('jeunes_ecriture') && cibles.length ? `
       <div style="margin-top:18px;padding-top:16px;border-top:1px solid var(--ligne)">
         <p style="font-size:12.5px;font-weight:600;color:var(--encre-2);margin-bottom:10px">Faire évoluer le statut :</p>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -110,7 +112,9 @@ async function ouvrirFicheGie(id, apres) {
         <p style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--encre-3);margin:16px 0 8px">Membres (${g.membres.length})</p>
         ${g.membres.map((m) => `
           <div style="display:flex;align-items:center;gap:8px;padding:5px 0;font-size:13px">
-            <a href="javascript:void(0)" data-jeune="${m.id}" style="font-weight:600">${esc(m.nom)} ${esc(m.prenoms)}</a>
+            ${peut('jeunes_lecture')
+              ? `<a href="javascript:void(0)" data-jeune="${m.id}" style="font-weight:600">${esc(m.nom)} ${esc(m.prenoms)}</a>`
+              : `<span style="font-weight:600">${esc(m.nom)} ${esc(m.prenoms)}</span>`}
             <span class="cellule-code">${m.sexe}</span>
             <span style="margin-left:auto;color:var(--encre-3);font-size:12px">${esc(m.commune)}</span>
           </div>`).join('') || '<p style="color:var(--encre-3);font-size:13px">Aucun membre rattaché.</p>'}
@@ -120,7 +124,7 @@ async function ouvrirFicheGie(id, apres) {
         ${chrono(g.historique)}
       </div>
     </div>
-    ${peutEcrire() && cibles.length ? `
+    ${peut('gies_ecriture') && cibles.length ? `
       <div style="margin-top:18px;padding-top:16px;border-top:1px solid var(--ligne)">
         <p style="font-size:12.5px;font-weight:600;color:var(--encre-2);margin-bottom:10px">Faire évoluer le statut :</p>
         <div style="display:flex;gap:8px;flex-wrap:wrap">

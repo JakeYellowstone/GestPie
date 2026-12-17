@@ -55,6 +55,25 @@ npm start                   # http://localhost:3000
 | Agent de suivi | `agent@pie.ci` | `Agent@2026` | Saisie et mise à jour des dossiers |
 | Consultant | `consultant@pie.ci` | `Consult@2026` | Lecture seule |
 
+### Profils et droits d'accès
+
+Chaque compte est créé à partir d'un **profil prédéfini** qui fixe ses droits par défaut. L'administrateur peut ensuite, compte par compte, **ajouter** des fonctionnalités absentes du profil ou en **retirer** (menu *Utilisateurs* → *Modifier*). Seul l'écart au profil est enregistré (table `user_permissions`) : modifier un profil dans `src/config/permissions.js` met à jour tous les comptes qui l'utilisent.
+
+| Fonctionnalité | Admin | Gestionnaire | Agent | Consultant |
+|---|:-:|:-:|:-:|:-:|
+| Tableau de bord | ✓ | ✓ | ✓ | ✓ |
+| Rapports & exports | ✓ | ✓ | ✓ | ✓ |
+| Consulter les bénéficiaires (phases 1-2) | ✓ | ✓ | ✓ | ✓ |
+| Gérer les bénéficiaires | ✓ | | ✓ | |
+| Consulter les GIE (phases 3-4) | ✓ | ✓ | ✓ | ✓ |
+| Gérer les GIE | ✓ | | ✓ | |
+| Recherche globale | ✓ | ✓ | ✓ | ✓ |
+| Journal des actions | ✓ | ✓ | | |
+| Paramètres de pilotage | ✓ | ✓ | | |
+| Gestion des comptes | ✓ | | | |
+
+Règles : une fonctionnalité de gestion exige la consultation correspondante (« Gérer les GIE » exige aussi « Consulter les bénéficiaires ») ; un administrateur ne peut pas se retirer la gestion des comptes. Les droits sont relus à chaque requête : un changement ou une désactivation s'applique immédiatement.
+
 ## Fonctionnalités
 
 - **Tableau de bord** : objectif annuel de jeunes à former (anneau de progression), pipeline des 4 phases, KPI, évolution mensuelle, répartition par genre — le tout filtrable par période (mois, trimestre, année, intervalle libre).
@@ -63,7 +82,7 @@ npm start                   # http://localhost:3000
 - **Recherche multicritère** : nom, code, téléphone, GIE, secteur, commune/localité, statut.
 - **Rapports** : PDF de synthèse (indicateurs + GIE financés) et classeur Excel (3 feuilles), filtrables par période.
 - **Traçabilité** : journal de toutes les actions (connexions, créations, modifications, changements de statut) consultable par les gestionnaires.
-- **Sécurité** : JWT 8 h, hachage bcrypt, throttling de connexion, contrôle des rôles par route, requêtes SQL 100 % paramétrées, échappement HTML côté client.
+- **Sécurité** : JWT 8 h, hachage bcrypt, throttling de connexion, contrôle des droits par fonctionnalité sur chaque route, requêtes SQL 100 % paramétrées, échappement HTML côté client.
 
 ## Structure du projet
 
@@ -75,7 +94,9 @@ gestpie/
 ├── src/
 │   ├── server.js           # point d'entrée Express
 │   ├── config/db.js        # pool MySQL
-│   ├── middleware/auth.js  # JWT + contrôle des rôles
+│   ├── config/permissions.js # catalogue des fonctionnalités + profils prédéfinis
+│   ├── config/migrations.js  # mises à jour de schéma appliquées au démarrage
+│   ├── middleware/auth.js  # JWT + contrôle des droits
 │   ├── utils/helpers.js    # machines à états, historisation, périodes
 │   └── routes/             # auth, users, jeunes, gies, stats, rapports, divers
 └── public/                 # SPA (index.html, css/, js/)
@@ -96,9 +117,10 @@ Toutes les routes sont préfixées par `/api` et protégées par JWT (`Authoriza
 | GET | `/stats/dashboard` `/stats/selection` `/stats/capacitation` `/stats/incubation` `/stats/acceleration` | Indicateurs filtrables par période |
 | GET | `/rapports/pdf` `/rapports/excel` | Exports |
 | GET | `/recherche?q=` | Recherche globale |
-| GET | `/journal` | Journal des actions (admin/gestionnaire) |
+| GET | `/journal` | Journal des actions (fonctionnalité « journal ») |
 | GET/PUT | `/parametres` | Objectif annuel, année active |
-| CRUD | `/users` | Comptes utilisateurs (admin) |
+| CRUD | `/users` | Comptes utilisateurs et droits (`permissions` : liste des fonctionnalités accordées) |
+| GET | `/users/catalogue` | Fonctionnalités disponibles et profils prédéfinis |
 
 ---
 

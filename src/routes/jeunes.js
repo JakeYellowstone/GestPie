@@ -1,10 +1,12 @@
 /** Bénéficiaires individuels — phases Sélection & Capacitation, recherche multicritère. */
 const router = require('express').Router();
 const pool = require('../config/db');
-const { canWrite } = require('../middleware/auth');
+const { permission } = require('../middleware/auth');
 const {
   STATUTS_JEUNE, TRANSITIONS_JEUNE, journaliser, tracerStatut, periode,
 } = require('../utils/helpers');
+
+const canWrite = permission('jeunes_ecriture');
 
 /** Liste paginée avec recherche multicritère (module 6.8). */
 router.get('/', async (req, res, next) => {
